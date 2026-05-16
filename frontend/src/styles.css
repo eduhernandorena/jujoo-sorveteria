@@ -133,6 +133,40 @@ select {
   margin-top: 8px;
 }
 
+.page-intro {
+  color: #66735f;
+  margin: 6px 0 0;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #dce2d4;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.panel h3 {
+  margin: 0 0 14px;
+}
+
+.compact-list {
+  display: grid;
+  gap: 8px;
+}
+
+.compact-list-item {
+  align-items: center;
+  border-top: 1px solid #edf0e8;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.compact-list-item:first-child {
+  border-top: 0;
+}
+
 @media (max-width: 760px) {
   .app-shell {
     width: min(100% - 20px, 1180px);

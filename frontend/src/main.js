@@ -1,5 +1,6 @@
 import { renderAppShell, bindNavigation } from './layout/AppShell.js';
 import { emptyState } from './components/ui.js';
+import { renderHojeNaLojaPage } from './pages/HojeNaLojaPage.js';
 
 export function renderPlaceholder(pageId) {
   const titles = {
@@ -18,10 +19,17 @@ export function renderPlaceholder(pageId) {
 }
 
 export function mountApp(root) {
-  function navigate(pageId) {
+  async function navigate(pageId) {
     root.innerHTML = renderAppShell(pageId);
     bindNavigation(root, navigate);
-    root.querySelector('#page-root').innerHTML = renderPlaceholder(pageId);
+
+    const pageRoot = root.querySelector('#page-root');
+    if (pageId === 'hoje') {
+      await renderHojeNaLojaPage(pageRoot);
+      return;
+    }
+
+    pageRoot.innerHTML = renderPlaceholder(pageId);
   }
 
   navigate('hoje');
