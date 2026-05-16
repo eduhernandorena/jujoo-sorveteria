@@ -128,10 +128,22 @@ python run.py
 
 Acesse:
 
-- App: `http://localhost:8000/frontend`
+- Novo app modular: `http://localhost:8000/app`
+- Frontend legado: `http://localhost:8000/frontend`
 - API base: `http://localhost:8000/api`
 - Docs: `http://localhost:8000/docs`
 - Healthcheck: `http://localhost:8000/health`
+
+### Frontend modular
+
+O frontend modular fica em `frontend/` e e servido pela API em `/app`. O
+frontend legado continua disponivel em `/frontend` durante a migracao.
+
+Verifique a estrutura modular com:
+
+```bash
+python scripts/verify_frontend.py
+```
 
 ## Configuração por ambiente
 
