@@ -195,6 +195,23 @@ class TestAPIRaiz:
         assert response.status_code == 200
         assert response.json()["status"] == "healthy"
 
+    def test_app_route_serves_modular_frontend(self):
+        """Testa rota do novo frontend modular"""
+        response = client.get("/app")
+
+        assert response.status_code == 200
+        assert "text/html" in response.headers["content-type"]
+        assert 'type="module"' in response.text
+        assert "/app/assets/src/main.js" in response.text
+
+    def test_app_assets_serves_frontend_module(self):
+        """Testa assets do novo frontend modular"""
+        response = client.get("/app/assets/src/main.js")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "mountApp" in response.text
+
 
 # ============================================================================
 # NOVOS TESTES INTEGRADOS - Cenários Principais e Casos de Erro
