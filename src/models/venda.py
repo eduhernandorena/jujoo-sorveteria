@@ -1,5 +1,5 @@
 # Modelo de Venda
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 from datetime import datetime
 from src.core.constants import STATUS_ATIVO, FORMAS_PAGAMENTO
@@ -28,8 +28,8 @@ class Venda(BaseModel):
     nfce_id: Optional[str] = None
     observacoes: Optional[str] = ""
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "id": "venda_001",
                 "data": "2024-01-15T10:30:00",
@@ -50,6 +50,7 @@ class Venda(BaseModel):
                 "status": "ativo"
             }
         }
+    )
 
 
 class VendaCreate(BaseModel):

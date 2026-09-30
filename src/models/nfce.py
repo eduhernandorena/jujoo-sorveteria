@@ -1,5 +1,5 @@
 # Modelo de NFCe (Nota Fiscal de Consumidor Eletrônica)
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 from datetime import datetime
 from src.core.constants import STATUS_ATIVO, ICMS_PADRAO, PIS_PADRAO, COFINS_PADRAO
@@ -37,8 +37,8 @@ class NFCe(BaseModel):
     xml: Optional[str] = None
     danfe: Optional[str] = None  # Representação simplificada do DANFE
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "id": "nfce_001",
                 "numero": 100,
@@ -68,6 +68,7 @@ class NFCe(BaseModel):
                 "status": "ativo"
             }
         }
+    )
 
 
 class NFCeResponse(BaseModel):

@@ -1,5 +1,5 @@
 # Modelo de Caixa
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from datetime import datetime
 from src.core.constants import TIPO_ENTRADA, TIPO_SAIDA, ORIGEM_VENDA, ORIGEM_COMPRA, ORIGEM_DESPESA, ORIGEM_RECEBIMENTO, ORIGEM_PRODUCAO
@@ -16,8 +16,8 @@ class MovimentoCaixa(BaseModel):
     referencia_id: Optional[str] = None  # ID da venda/compra/etc
     forma_pagamento: str = "dinheiro"
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "id": "mov_001",
                 "data": "2024-01-15T10:30:00",
@@ -29,6 +29,7 @@ class MovimentoCaixa(BaseModel):
                 "forma_pagamento": "dinheiro"
             }
         }
+    )
 
 
 class FechamentoDiario(BaseModel):

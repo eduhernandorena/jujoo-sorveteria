@@ -1,5 +1,5 @@
 # Modelo de Matéria-Prima
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from datetime import datetime
 from src.core.constants import STATUS_ATIVO, UNIDADES
@@ -18,8 +18,8 @@ class MateriaPrima(BaseModel):
     data_cadastro: datetime = Field(default_factory=datetime.now)
     data_atualizacao: datetime = Field(default_factory=datetime.now)
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "id": "mp_001",
                 "nome": "Leite Integral",
@@ -31,6 +31,7 @@ class MateriaPrima(BaseModel):
                 "status": "ativo"
             }
         }
+    )
 
 
 class MateriaPrimaCreate(BaseModel):

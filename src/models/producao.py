@@ -1,5 +1,5 @@
 # Modelo de Produção
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 from datetime import datetime
 from src.core.constants import STATUS_ATIVO
@@ -34,8 +34,8 @@ class Producao(BaseModel):
     status: str = STATUS_ATIVO
     observacoes: Optional[str] = ""
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "id": "prod_001",
                 "data": "2024-01-15T06:00:00",
@@ -50,6 +50,7 @@ class Producao(BaseModel):
                 "status": "ativo"
             }
         }
+    )
 
 
 class ProducaoCreate(BaseModel):

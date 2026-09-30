@@ -1,5 +1,5 @@
 # Modelo de Compra
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from datetime import datetime
 from src.core.constants import STATUS_ATIVO
@@ -27,8 +27,8 @@ class Compra(BaseModel):
     status: str = STATUS_ATIVO
     observacoes: Optional[str] = ""
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "id": "compra_001",
                 "data": "2024-01-15T08:00:00",
@@ -49,6 +49,7 @@ class Compra(BaseModel):
                 "status": "ativo"
             }
         }
+    )
 
 
 class CompraCreate(BaseModel):
