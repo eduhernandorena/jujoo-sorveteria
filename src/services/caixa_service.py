@@ -79,130 +79,110 @@ class CaixaService:
                     saldo -= m.get("valor", 0)
         return round(saldo, 2)
     
+    @staticmethod
+    def _parse_data(valor: Optional[str]) -> datetime:
+        """Converte o campo `data` de um movimento em datetime.
+
+        Levanta ValueError quando o valor está ausente ou não é uma data ISO
+        válida, para que registros corrompidos não sejam contabilizados em
+        silêncio dentro de um fechamento.
+        """
+        if not valor:
+            raise ValueError("Movimento sem data informada")
+        try:
+            return datetime.fromisoformat(valor)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Data inválida em movimento: {valor!r}") from exc
+
+    def _calcular_fechamento(self, movimentos: List[Dict[str, Any]]) -> Dict[str, float]:
+        """Agrega movimentos já filtrados por forma de pagamento e tipo.
+
+        Espera a lista de movimentos já selecionada pelo chamador (por dia ou
+        por mês) e devolve os totais arredondados usados em FechamentoDiario e
+        FechamentoMensal.
+        """
+        totais: Dict[str, float] = {
+            "entrada_dinheiro": 0.0,
+            "entrada_pix": 0.0,
+            "entrada_cartao_credito": 0.0,
+            "entrada_cartao_debito": 0.0,
+            "saida_dinheiro": 0.0,
+            "saida_pix": 0.0,
+            "saida_cartao_credito": 0.0,
+            "saida_cartao_debito": 0.0,
+        }
+
+        for movimento in movimentos:
+            valor = float(movimento.get("valor") or 0)
+            forma = movimento.get("forma_pagamento", "dinheiro")
+            prefixo = "entrada" if movimento.get("tipo") == TIPO_ENTRADA else "saida"
+            chave = f"{prefixo}_{forma}"
+
+            if chave in totais:
+                totais[chave] += valor
+
+        total_entradas = (
+            totais["entrada_dinheiro"]
+            + totais["entrada_pix"]
+            + totais["entrada_cartao_credito"]
+            + totais["entrada_cartao_debito"]
+        )
+        total_saidas = (
+            totais["saida_dinheiro"]
+            + totais["saida_pix"]
+            + totais["saida_cartao_credito"]
+            + totais["saida_cartao_debito"]
+        )
+
+        resultado = {chave: round(valor, 2) for chave, valor in totais.items()}
+        resultado["total_entradas"] = round(total_entradas, 2)
+        resultado["total_saidas"] = round(total_saidas, 2)
+        resultado["saldo"] = round(total_entradas - total_saidas, 2)
+        return resultado
+
+    def _movimentos_do_dia(self, data_ref: str) -> List[Dict[str, Any]]:
+        """Seleciona os movimentos cujo `data` cai no dia informado (YYYY-MM-DD)."""
+        return [
+            m for m in self.repo.listar()
+            if formatar_data_simples(self._parse_data(m.get("data"))) == data_ref
+        ]
+
+    def _movimentos_do_mes(self, mes_ref: str) -> List[Dict[str, Any]]:
+        """Seleciona os movimentos cujo `data` cai no mês informado (YYYY-MM)."""
+        return [
+            m for m in self.repo.listar()
+            if formatar_mes(self._parse_data(m.get("data"))) == mes_ref
+        ]
+
     def fazer_fechamento_diario(self, data: Optional[str] = None) -> FechamentoDiario:
         """Faz fechamento diário"""
         data_ref = data or formatar_data_simples(datetime.now())
-        movimentos = [m for m in self.repo.listar() 
-                     if formatar_data_simples(datetime.fromisoformat(m.get("data", ""))) == data_ref]
-        
-        entrada_dinheiro = 0
-        entrada_pix = 0
-        entrada_cartao_credito = 0
-        entrada_cartao_debito = 0
-        saida_dinheiro = 0
-        saida_pix = 0
-        saida_cartao_credito = 0
-        saida_cartao_debito = 0
-        
-        for m in movimentos:
-            valor = m.get("valor", 0)
-            forma = m.get("forma_pagamento", "dinheiro")
-            tipo = m.get("tipo")
-            
-            if tipo == TIPO_ENTRADA:
-                if forma == "dinheiro":
-                    entrada_dinheiro += valor
-                elif forma == "pix":
-                    entrada_pix += valor
-                elif forma == "cartao_credito":
-                    entrada_cartao_credito += valor
-                elif forma == "cartao_debito":
-                    entrada_cartao_debito += valor
-            else:
-                if forma == "dinheiro":
-                    saida_dinheiro += valor
-                elif forma == "pix":
-                    saida_pix += valor
-                elif forma == "cartao_credito":
-                    saida_cartao_credito += valor
-                elif forma == "cartao_debito":
-                    saida_cartao_debito += valor
-        
-        total_entradas = entrada_dinheiro + entrada_pix + entrada_cartao_credito + entrada_cartao_debito
-        total_saidas = saida_dinheiro + saida_pix + saida_cartao_credito + saida_cartao_debito
-        
+        totais = self._calcular_fechamento(self._movimentos_do_dia(data_ref))
+
         fechamento = FechamentoDiario(
             id=gerar_id("fd"),
             data=data_ref,
-            entrada_dinheiro=round(entrada_dinheiro, 2),
-            entrada_pix=round(entrada_pix, 2),
-            entrada_cartao_credito=round(entrada_cartao_credito, 2),
-            entrada_cartao_debito=round(entrada_cartao_debito, 2),
-            saida_dinheiro=round(saida_dinheiro, 2),
-            saida_pix=round(saida_pix, 2),
-            saida_cartao_credito=round(saida_cartao_credito, 2),
-            saida_cartao_debito=round(saida_cartao_debito, 2),
-            total_entradas=round(total_entradas, 2),
-            total_saidas=round(total_saidas, 2),
-            saldo=round(total_entradas - total_saidas, 2),
+            **totais,
             status="fechado",
             data_fechamento=datetime.now()
         )
-        
+
         logger.info(f"Fechamento diário {data_ref}: R$ {fechamento.saldo}")
         return fechamento
-    
+
     def fazer_fechamento_mensal(self, mes: Optional[str] = None) -> FechamentoMensal:
         """Faz fechamento mensal"""
         mes_ref = mes or formatar_mes(datetime.now())
-        movimentos = self.repo.listar()
-        
-        entrada_dinheiro = 0
-        entrada_pix = 0
-        entrada_cartao_credito = 0
-        entrada_cartao_debito = 0
-        saida_dinheiro = 0
-        saida_pix = 0
-        saida_cartao_credito = 0
-        saida_cartao_debito = 0
-        
-        for m in movimentos:
-            data_mov = datetime.fromisoformat(m.get("data", ""))
-            if formatar_mes(data_mov) == mes_ref:
-                valor = m.get("valor", 0)
-                forma = m.get("forma_pagamento", "dinheiro")
-                tipo = m.get("tipo")
-                
-                if tipo == TIPO_ENTRADA:
-                    if forma == "dinheiro":
-                        entrada_dinheiro += valor
-                    elif forma == "pix":
-                        entrada_pix += valor
-                    elif forma == "cartao_credito":
-                        entrada_cartao_credito += valor
-                    elif forma == "cartao_debito":
-                        entrada_cartao_debito += valor
-                else:
-                    if forma == "dinheiro":
-                        saida_dinheiro += valor
-                    elif forma == "pix":
-                        saida_pix += valor
-                    elif forma == "cartao_credito":
-                        saida_cartao_credito += valor
-                    elif forma == "cartao_debito":
-                        saida_cartao_debito += valor
-        
-        total_entradas = entrada_dinheiro + entrada_pix + entrada_cartao_credito + entrada_cartao_debito
-        total_saidas = saida_dinheiro + saida_pix + saida_cartao_credito + saida_cartao_debito
-        
+        totais = self._calcular_fechamento(self._movimentos_do_mes(mes_ref))
+
         fechamento = FechamentoMensal(
             id=gerar_id("fm"),
             mes=mes_ref,
-            entrada_dinheiro=round(entrada_dinheiro, 2),
-            entrada_pix=round(entrada_pix, 2),
-            entrada_cartao_credito=round(entrada_cartao_credito, 2),
-            entrada_cartao_debito=round(entrada_cartao_debito, 2),
-            saida_dinheiro=round(saida_dinheiro, 2),
-            saida_pix=round(saida_pix, 2),
-            saida_cartao_credito=round(saida_cartao_credito, 2),
-            saida_cartao_debito=round(saida_cartao_debito, 2),
-            total_entradas=round(total_entradas, 2),
-            total_saidas=round(total_saidas, 2),
-            saldo=round(total_entradas - total_saidas, 2),
+            **totais,
             status="fechado",
             data_fechamento=datetime.now()
         )
-        
+
         logger.info(f"Fechamento mensal {mes_ref}: R$ {fechamento.saldo}")
         return fechamento
 
