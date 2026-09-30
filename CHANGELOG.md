@@ -14,6 +14,10 @@ Correções de integridade de dados descobertas em revisão extensiva de código
 - **Datas corrompidas viravam HTTP 500**: filtro por data em vendas, compras, produção e caixa chamava `datetime.fromisoformat` direto sobre o JSON e estourava erro de framework. Registros com data ilegível ou ausente agora levantam erro de domínio nomeando o registro.
 - **Relatórios com período devolviam HTTP 500**: `relatorio_vendas`, `relatorio_compras` e `relatorio_lucratividade` aplicavam `fromisoformat` sobre um `datetime` já convertido.
 
+### Fixed
+- **Exemplos ausentes no `/docs`**: os blocos `json_schema_extra` estavam declarados nos modelos base (`Venda`, `Compra`, `Producao`, `MateriaPrima`, `MovimentoCaixa`), que nenhuma rota publica — a API serve os schemas `*Response`. O Swagger mostrava campos vazios enquanto o exemplo existia em código morto. Os exemplos foram movidos para os modelos de resposta e ajustados aos campos reais (`precisa_repor` em vez de `data_cadastro`, `observacoes`/`nfce_id` em `VendaResponse`).
+- **Artefatos de build e runtime versionados**: 52 arquivos `.pyc` foram commitados antes de o `.gitignore` listá-los, e regra de ignore não alcança caminho já rastreado. eles reapareciam como modificados a cada execução e faziam `git stash` falhar em silêncio por conflito. `src/logs/jujoo.log`, que muda a cada requisição da API, também saiu do rastreamento.
+
 ### Changed
 - Inicialização e encerramento da API migrados de `@app.on_event` (deprecado) para `lifespan`.
 - Lógica de fechamento do caixa deduplicada em `_calcular_fechamento`, compartilhada pelo fechamento diário e mensal.
@@ -21,9 +25,11 @@ Correções de integridade de dados descobertas em revisão extensiva de código
 - Persistência isolada em testes: `JUJOO_DATA_DIR` e `JUJOO_LOGS_DIR` redirecionam a suíte para diretório temporário, e `src/data/*.json` deixa de ser reescrito a cada execução de `pytest`.
 
 ### Added
-- 88 testes cobrindo rollback de estoque, consistência financeira da venda e NFC-e, datas corrompidas, fechamento de caixa, lifespan da API, registros corrompidos e isolamento de dados.
+- 103 testes cobrindo rollback de estoque, consistência financeira da venda e NFC-e, datas corrompidas, fechamento de caixa, lifespan da API, registros corrompidos, isolamento de dados, exemplos publicados no OpenAPI e higiene do versionamento.
 
 ### Commits
+- `0f09f11` - chore: untrack build and runtime artifacts
+- `0135d44` - fix: publish JSON examples on the schemas /docs actually serves
 - `3628170` - fix: derive NFC-e totals from items instead of a passed total
 - `18cb38a` - refactor: migrate model Config to Pydantic v2 ConfigDict
 - `531d38e` - test: isolate persistence so the suite stops polluting seed data
