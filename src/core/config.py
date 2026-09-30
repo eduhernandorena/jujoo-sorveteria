@@ -4,13 +4,15 @@ import os
 from pathlib import Path
 
 # Diretórios base
+# DATA_DIR e LOGS_DIR aceitam override por variável de ambiente para que a
+# suíte de testes possa persistir fora do repositório (ver tests/conftest.py).
 BASE_DIR = Path(__file__).parent.parent
-DATA_DIR = BASE_DIR / "data"
-LOGS_DIR = BASE_DIR / "logs"
+DATA_DIR = Path(os.getenv("JUJOO_DATA_DIR") or (BASE_DIR / "data"))
+LOGS_DIR = Path(os.getenv("JUJOO_LOGS_DIR") or (BASE_DIR / "logs"))
 
 # Garante que diretórios existam
-DATA_DIR.mkdir(exist_ok=True)
-LOGS_DIR.mkdir(exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Configurações da API
 API_HOST = os.getenv("API_HOST", "0.0.0.0")
