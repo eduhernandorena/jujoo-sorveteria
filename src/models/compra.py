@@ -27,30 +27,6 @@ class Compra(BaseModel):
     status: str = STATUS_ATIVO
     observacoes: Optional[str] = ""
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "id": "compra_001",
-                "data": "2024-01-15T08:00:00",
-                "fornecedor": "Distribuidora de Laticínios",
-                "itens": [
-                    {
-                        "materia_prima_id": "mp_001",
-                        "materia_prima_nome": "Leite Integral",
-                        "quantidade": 20,
-                        "preco_unitario": 5.00,
-                        "total": 100.00
-                    }
-                ],
-                "subtotal": 100.00,
-                "desconto": 0,
-                "total": 100.00,
-                "forma_pagamento": "dinheiro",
-                "status": "ativo"
-            }
-        }
-    )
-
 
 class CompraCreate(BaseModel):
     """Schema para criar compra"""
@@ -73,3 +49,28 @@ class CompraResponse(BaseModel):
     forma_pagamento: str
     status: str
     observacoes: str
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "compra_001",
+                "data": "2024-01-15T08:00:00",
+                "fornecedor": "Distribuidora de Laticínios",
+                "itens": [
+                    {
+                        "materia_prima_id": "mp_001",
+                        "materia_prima_nome": "Leite Integral",
+                        "quantidade": 20,
+                        "preco_unitario": 5.00,
+                        "total": 100.00
+                    }
+                ],
+                "subtotal": 100.00,
+                "desconto": 0,
+                "total": 100.00,
+                "forma_pagamento": "dinheiro",
+                "status": "ativo",
+                "observacoes": ""
+            }
+        }
+    )

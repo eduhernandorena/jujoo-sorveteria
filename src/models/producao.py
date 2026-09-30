@@ -34,24 +34,6 @@ class Producao(BaseModel):
     status: str = STATUS_ATIVO
     observacoes: Optional[str] = ""
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "id": "prod_001",
-                "data": "2024-01-15T06:00:00",
-                "itens": [
-                    {
-                        "produto_id": "prod_001",
-                        "produto_nome": "Sorvete de Chocolate",
-                        "quantidade": 10
-                    }
-                ],
-                "total_itens": 10,
-                "status": "ativo"
-            }
-        }
-    )
-
 
 class ProducaoCreate(BaseModel):
     """Schema para criar produção"""
@@ -67,3 +49,23 @@ class ProducaoResponse(BaseModel):
     total_itens: int
     status: str
     observacoes: str
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "prod_001",
+                "data": "2024-01-15T06:00:00",
+                "itens": [
+                    {
+                        "produto_id": "prod_001",
+                        "produto_nome": "Sorvete de Chocolate",
+                        "quantidade": 10,
+                        "materias_primas": []
+                    }
+                ],
+                "total_itens": 10,
+                "status": "ativo",
+                "observacoes": ""
+            }
+        }
+    )

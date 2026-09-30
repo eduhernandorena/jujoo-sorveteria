@@ -28,30 +28,6 @@ class Venda(BaseModel):
     nfce_id: Optional[str] = None
     observacoes: Optional[str] = ""
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "id": "venda_001",
-                "data": "2024-01-15T10:30:00",
-                "itens": [
-                    {
-                        "produto_id": "prod_001",
-                        "produto_nome": "Sorvete de Chocolate",
-                        "quantidade": 2,
-                        "preco_unitario": 15.00,
-                        "desconto": 0,
-                        "total": 30.00
-                    }
-                ],
-                "subtotal": 30.00,
-                "desconto_total": 0,
-                "total": 30.00,
-                "forma_pagamento": "dinheiro",
-                "status": "ativo"
-            }
-        }
-    )
-
 
 class VendaCreate(BaseModel):
     """Schema para criar venda"""
@@ -73,3 +49,29 @@ class VendaResponse(BaseModel):
     status: str
     nfce_id: Optional[str]
     observacoes: str
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "venda_001",
+                "data": "2024-01-15T10:30:00",
+                "itens": [
+                    {
+                        "produto_id": "prod_001",
+                        "produto_nome": "Sorvete de Chocolate",
+                        "quantidade": 2,
+                        "preco_unitario": 15.00,
+                        "desconto": 0,
+                        "total": 30.00
+                    }
+                ],
+                "subtotal": 30.00,
+                "desconto_total": 0,
+                "total": 30.00,
+                "forma_pagamento": "dinheiro",
+                "status": "ativo",
+                "nfce_id": "nfce_001",
+                "observacoes": ""
+            }
+        }
+    )

@@ -13,12 +13,12 @@ import pytest
 from pydantic import BaseModel
 from pydantic.warnings import PydanticDeprecatedSince20
 
-from src.models.caixa import MovimentoCaixa
-from src.models.compra import Compra
-from src.models.materia_prima import MateriaPrima
+from src.models.caixa import MovimentoCaixaResponse
+from src.models.compra import CompraResponse
+from src.models.materia_prima import MateriaPrimaResponse
 from src.models.nfce import NFCe
-from src.models.producao import Producao
-from src.models.venda import Venda
+from src.models.producao import ProducaoResponse
+from src.models.venda import VendaResponse
 
 MODELOS_DIR = Path(__file__).resolve().parents[2] / "src" / "models"
 
@@ -56,11 +56,23 @@ class TestModelosSemConfigDepreciado:
 
     @pytest.mark.parametrize(
         "modelo",
-        [Venda, MovimentoCaixa, NFCe, Producao, MateriaPrima, Compra],
+        [
+            VendaResponse,
+            MovimentoCaixaResponse,
+            ProducaoResponse,
+            MateriaPrimaResponse,
+            CompraResponse,
+            NFCe,
+        ],
         ids=lambda m: m.__name__,
     )
     def test_modelo_expoe_example_no_openapi(self, modelo):
-        """A migração precisa preservar os exemplos do /docs."""
+        """A migração precisa preservar os exemplos do /docs.
+
+        Verifica os schemas de resposta (`*Response`), e não os modelos base:
+        as rotas não publicam os modelos base, então um exemplo lá não aparece
+        no Swagger.
+        """
         schema = modelo.model_json_schema()
 
         assert "example" in schema, f"{modelo.__name__} perdeu o exemplo do OpenAPI"

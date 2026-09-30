@@ -16,21 +16,6 @@ class MovimentoCaixa(BaseModel):
     referencia_id: Optional[str] = None  # ID da venda/compra/etc
     forma_pagamento: str = "dinheiro"
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "id": "mov_001",
-                "data": "2024-01-15T10:30:00",
-                "tipo": "entrada",
-                "valor": 30.00,
-                "origem": "venda",
-                "descricao": "Venda #venda_001",
-                "referencia_id": "venda_001",
-                "forma_pagamento": "dinheiro"
-            }
-        }
-    )
-
 
 class FechamentoDiario(BaseModel):
     """Modelo de fechamento diário"""
@@ -90,3 +75,18 @@ class MovimentoCaixaResponse(BaseModel):
     descricao: str
     referencia_id: Optional[str]
     forma_pagamento: str
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "mov_001",
+                "data": "2024-01-15T10:30:00",
+                "tipo": "entrada",
+                "valor": 30.00,
+                "origem": "venda",
+                "descricao": "Venda #venda_001",
+                "referencia_id": "venda_001",
+                "forma_pagamento": "dinheiro"
+            }
+        }
+    )

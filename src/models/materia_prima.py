@@ -18,21 +18,6 @@ class MateriaPrima(BaseModel):
     data_cadastro: datetime = Field(default_factory=datetime.now)
     data_atualizacao: datetime = Field(default_factory=datetime.now)
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "id": "mp_001",
-                "nome": "Leite Integral",
-                "descricao": "Leite fresco tipo A",
-                "unidade": "l",
-                "quantidade_estoque": 50,
-                "quantidade_minima": 20,
-                "preco_unitario": 5.00,
-                "status": "ativo"
-            }
-        }
-    )
-
 
 class MateriaPrimaCreate(BaseModel):
     """Schema para criar matéria-prima"""
@@ -66,3 +51,19 @@ class MateriaPrimaResponse(BaseModel):
     preco_unitario: float
     status: str
     precisa_repor: bool
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "mp_001",
+                "nome": "Leite Integral",
+                "descricao": "Leite fresco tipo A",
+                "unidade": "l",
+                "quantidade_estoque": 50,
+                "quantidade_minima": 20,
+                "preco_unitario": 5.00,
+                "status": "ativo",
+                "precisa_repor": False
+            }
+        }
+    )
