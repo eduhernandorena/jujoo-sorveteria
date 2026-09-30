@@ -1,4 +1,5 @@
 # API Principal do Jujoo Sorveteria
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -9,10 +10,17 @@ from src.core.config import API_TITLE, API_VERSION, CORS_ORIGINS
 from src.utils.logger import logger
 
 # Criar aplicação FastAPI
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info(f"Iniciando {API_TITLE} v{API_VERSION}")
+    yield
+    logger.info("Encerrando API")
+
 app = FastAPI(
     title=API_TITLE,
     version=API_VERSION,
-    description="Sistema de gerenciamento para sorveterias"
+    description="Sistema de gerenciamento para sorveterias",
+    lifespan=lifespan
 )
 
 PROJECT_ROOT = Path(__file__).parent.parent.parent
@@ -82,16 +90,7 @@ def health_check():
     return {"status": "healthy"}
 
 
-# Evento de startup
-@app.on_event("startup")
-async def startup_event():
-    logger.info(f"Iniciando {API_TITLE} v{API_VERSION}")
 
-
-# Evento de shutdown
-@app.on_event("shutdown")
-async def shutdown_event():
-    logger.info("Encerrando API")
 
 
 if __name__ == "__main__":

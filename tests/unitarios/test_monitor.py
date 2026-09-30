@@ -1,6 +1,7 @@
 # Testes Unitários - Monitor
 import pytest
 from src.utils.monitor import MonitorRecursos
+from src.api.main import app
 
 
 class TestMonitor:
@@ -49,3 +50,13 @@ class TestMonitor:
         assert "cpu_percent" in status
         assert "memoria_mb" in status
         assert "disco_percent" in status
+
+    def test_lifespan_logs_startup_shutdown(self, caplog):
+        """Testa que o lifespan da aplicação registra eventos de startup e shutdown"""
+        from fastapi.testclient import TestClient
+        with caplog.at_level("INFO"):
+            with TestClient(app):
+                pass
+        # Verificar os logs
+        assert any("Iniciando Jujoo Sorveteria API v1.0.0" in m for m in caplog.messages)
+        assert any("Encerrando API" in m for m in caplog.messages)
