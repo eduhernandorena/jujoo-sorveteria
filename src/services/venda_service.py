@@ -80,7 +80,6 @@ class VendaService:
             venda_id=venda["id"],
             itens=[item.model_dump() for item in dados.itens],
             forma_pagamento=dados.forma_pagamento,
-            total=subtotal,
             desconto=dados.desconto_total
         )
 

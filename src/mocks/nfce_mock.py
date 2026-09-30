@@ -58,8 +58,14 @@ class MockNFCe:
         return "\n".join(linhas)
     
     def emitir(self, venda_id: str, itens: List[Dict[str, Any]], 
-                forma_pagamento: str, total: float, desconto: float = 0) -> NFCe:
-        """Emite NFCe para uma venda"""
+                forma_pagamento: str, desconto: float = 0) -> NFCe:
+        """Emite NFCe para uma venda.
+
+        Subtotal e total são derivados dos próprios itens, na mesma conta da
+        venda (quantidade x preco - desconto do item; total = subtotal -
+        desconto do pedido). Aceitar um total vindo de fora permitia que a nota
+        divergisse do caixa e fechasse com contas que não batem no DANFE.
+        """
         logger.info(f"Emitindo NFCe para venda {venda_id}")
         
         numero = self._proximo_numero()
@@ -73,7 +79,8 @@ class MockNFCe:
         valor_cofins = 0
         
         for item in itens:
-            total_item = item['quantidade'] * item['preco_unitario']
+            desconto_item = float(item.get('desconto') or 0)
+            total_item = item['quantidade'] * item['preco_unitario'] - desconto_item
             subtotal += total_item
             
             icms = calcular_icms(total_item, ICMS_PADRAO)
@@ -105,7 +112,7 @@ class MockNFCe:
             itens=itens_nfce,
             subtotal=subtotal,
             desconto=desconto,
-            total=total - desconto,
+            total=subtotal - desconto,
             valor_icms=valor_icms,
             valor_pis=valor_pis,
             valor_cofins=valor_cofins,
