@@ -17,9 +17,9 @@ class RelatorioService:
         vendas = venda_service.listar()
         
         if data_inicio:
-            vendas = [v for v in vendas if formatar_data_simples(datetime.fromisoformat(v.data)) >= data_inicio]
+            vendas = [v for v in vendas if formatar_data_simples(v.data) >= data_inicio]
         if data_fim:
-            vendas = [v for v in vendas if formatar_data_simples(datetime.fromisoformat(v.data)) <= data_fim]
+            vendas = [v for v in vendas if formatar_data_simples(v.data) <= data_fim]
         
         total_vendido = sum(v.total for v in vendas)
         total_desconto = sum(v.desconto_total for v in vendas)
@@ -51,9 +51,9 @@ class RelatorioService:
         compras = compra_service.listar()
         
         if data_inicio:
-            compras = [c for c in compras if formatar_data_simples(datetime.fromisoformat(c.data)) >= data_inicio]
+            compras = [c for c in compras if formatar_data_simples(c.data) >= data_inicio]
         if data_fim:
-            compras = [c for c in compras if formatar_data_simples(datetime.fromisoformat(c.data)) <= data_fim]
+            compras = [c for c in compras if formatar_data_simples(c.data) <= data_fim]
         
         total_comprado = sum(c.total for c in compras)
         quantidade_compras = len(compras)

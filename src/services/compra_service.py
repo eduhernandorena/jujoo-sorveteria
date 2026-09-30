@@ -6,7 +6,7 @@ from src.models.caixa import MovimentoCaixaCreate
 from src.repositories.arquivo_repo import ArquivoRepositorio
 from src.core.config import ARQUIVO_COMPRAS
 from src.utils.logger import logger
-from src.utils.helpers import gerar_id
+from src.utils.helpers import gerar_id, formatar_data_simples, parse_data_movimento
 from src.services.caixa_service import caixa_service
 from src.services.estoque_service import estoque_service
 
@@ -21,7 +21,7 @@ class CompraService:
         """Converte compra para response"""
         return CompraResponse(
             id=compra["id"],
-            data=compra.get("data"),
+            data=parse_data_movimento(compra.get("data")),
             fornecedor=compra["fornecedor"],
             itens=[ItemCompra(**i) for i in compra.get("itens", [])],
             subtotal=compra["subtotal"],
@@ -82,8 +82,7 @@ class CompraService:
         compras = self.repo.listar()
         
         if data:
-            from src.utils.helpers import formatar_data_simples
-            compras = [c for c in compras if formatar_data_simples(datetime.fromisoformat(c.get("data", ""))) == data]
+            compras = [c for c in compras if formatar_data_simples(parse_data_movimento(c.get("data"))) == data]
         
         return [self._to_response(c) for c in compras if c.get("status") == "ativo"]
     
@@ -96,7 +95,6 @@ class CompraService:
     
     def get_compras_do_dia(self) -> List[CompraResponse]:
         """Retorna compras do dia"""
-        from src.utils.helpers import formatar_data_simples
         return self.listar(data=formatar_data_simples(datetime.now()))
     
     def get_total_compras_do_dia(self) -> float:

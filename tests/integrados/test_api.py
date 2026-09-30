@@ -668,9 +668,49 @@ class TestRelatoriosAvancado:
         assert response.status_code == 200
     
     def test_relatorio_vendas_com_filtros(self):
-        """Testa relatório de vendas com filtros"""
+        """Testa relatório de vendas sem filtros"""
         response = client.get("/api/relatorios/vendas")
         assert response.status_code == 200
+
+    def test_relatorio_vendas_com_periodo(self):
+        """Regressão: filtro de período quebrava com TypeError e virava 500"""
+        response = client.get(
+            "/api/relatorios/vendas",
+            params={"data_inicio": "2020-01-01", "data_fim": "2030-12-31"},
+        )
+        assert response.status_code == 200
+        corpo = response.json()
+        assert "resumo" in corpo
+        assert corpo["periodo"] == {"inicio": "2020-01-01", "fim": "2030-12-31"}
+
+    def test_relatorio_compras_com_periodo(self):
+        """Regressão: compras seguiam o mesmo caminho quebrado das vendas"""
+        response = client.get(
+            "/api/relatorios/compras",
+            params={"data_inicio": "2020-01-01", "data_fim": "2030-12-31"},
+        )
+        assert response.status_code == 200
+        assert response.json()["periodo"] == {"inicio": "2020-01-01", "fim": "2030-12-31"}
+
+    def test_relatorio_lucratividade_com_periodo(self):
+        """Regressão: lucratividade delega aos dois relatórios com período"""
+        response = client.get(
+            "/api/relatorios/lucratividade",
+            params={"data_inicio": "2020-01-01", "data_fim": "2030-12-31"},
+        )
+        assert response.status_code == 200
+        assert "lucro_bruto" in response.json()["resumo"]
+
+    def test_relatorio_vendas_periodo_sem_resultados(self):
+        """Janela sem vendas retorna vazio com 200, sem divisão por zero"""
+        response = client.get(
+            "/api/relatorios/vendas",
+            params={"data_inicio": "1990-01-01", "data_fim": "1990-01-02"},
+        )
+        assert response.status_code == 200
+        corpo = response.json()
+        assert corpo["resumo"]["quantidade_vendas"] == 0
+        assert corpo["resumo"]["ticket_medio"] == 0
     
     def test_relatorio_caixa_com_filtros(self):
         """Testa relatório de caixa com filtros"""

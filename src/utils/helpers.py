@@ -35,6 +35,21 @@ def formatar_mes(data: datetime) -> str:
     return data.strftime("%Y-%m")
 
 
+def parse_data_movimento(valor: Any) -> datetime:
+    """Converte o campo `data` de um registro persistido em datetime.
+
+    Levanta ValueError quando o valor está ausente ou não é uma data ISO
+    válida, para que registros corrompidos não sejam contabilizados em
+    silêncio dentro de um cálculo ou listagem.
+    """
+    if not valor:
+        raise ValueError("Registro sem data informada")
+    try:
+        return datetime.fromisoformat(valor)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Data inválida em registro: {valor!r}") from exc
+
+
 def calcular_percentual(valor: float, total: float) -> float:
     """Calcula percentual"""
     if total == 0:

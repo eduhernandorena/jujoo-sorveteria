@@ -6,7 +6,7 @@ from src.models.caixa import MovimentoCaixaCreate
 from src.repositories.arquivo_repo import ArquivoRepositorio
 from src.core.config import ARQUIVO_VENDAS
 from src.utils.logger import logger
-from src.utils.helpers import gerar_id
+from src.utils.helpers import gerar_id, formatar_data_simples, parse_data_movimento
 from src.services.caixa_service import caixa_service
 from src.services.estoque_service import estoque_service
 from src.services.produto_service import produto_service
@@ -24,7 +24,7 @@ class VendaService:
         """Converte venda para response"""
         return VendaResponse(
             id=venda["id"],
-            data=venda.get("data"),
+            data=parse_data_movimento(venda.get("data")),
             itens=[ItemVenda(**i) for i in venda.get("itens", [])],
             subtotal=venda["subtotal"],
             desconto_total=venda.get("desconto_total", 0),
@@ -100,8 +100,7 @@ class VendaService:
         vendas = self.repo.listar()
         
         if data:
-            from src.utils.helpers import formatar_data_simples
-            vendas = [v for v in vendas if formatar_data_simples(datetime.fromisoformat(v.get("data", ""))) == data]
+            vendas = [v for v in vendas if formatar_data_simples(parse_data_movimento(v.get("data"))) == data]
         
         return [self._to_response(v) for v in vendas if v.get("status") == "ativo"]
     
@@ -114,7 +113,6 @@ class VendaService:
     
     def get_vendas_do_dia(self) -> List[VendaResponse]:
         """Retorna vendas do dia"""
-        from src.utils.helpers import formatar_data_simples
         return self.listar(data=formatar_data_simples(datetime.now()))
     
     def get_total_vendas_do_dia(self) -> float:

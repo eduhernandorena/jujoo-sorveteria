@@ -6,7 +6,7 @@ from src.repositories.arquivo_repo import ArquivoRepositorio
 from src.core.config import ARQUIVO_CAIXA
 from src.core.constants import TIPO_ENTRADA, TIPO_SAIDA
 from src.utils.logger import logger
-from src.utils.helpers import gerar_id, formatar_data_simples, formatar_mes
+from src.utils.helpers import gerar_id, formatar_data_simples, formatar_mes, parse_data_movimento
 
 
 class CaixaService:
@@ -19,7 +19,7 @@ class CaixaService:
         """Converte movimento para response"""
         return MovimentoCaixaResponse(
             id=movimento["id"],
-            data=movimento.get("data"),
+            data=parse_data_movimento(movimento.get("data")),
             tipo=movimento["tipo"],
             valor=movimento["valor"],
             origem=movimento["origem"],
@@ -48,7 +48,7 @@ class CaixaService:
         movimentos = self.repo.listar()
         
         if data:
-            movimentos = [m for m in movimentos if formatar_data_simples(datetime.fromisoformat(m.get("data", ""))) == data]
+            movimentos = [m for m in movimentos if formatar_data_simples(parse_data_movimento(m.get("data"))) == data]
         if tipo:
             movimentos = [m for m in movimentos if m.get("tipo") == tipo]
         
@@ -71,7 +71,7 @@ class CaixaService:
         movimentos = self.repo.listar()
         saldo = 0
         for m in movimentos:
-            data_mov = formatar_data_simples(datetime.fromisoformat(m.get("data", "")))
+            data_mov = formatar_data_simples(parse_data_movimento(m.get("data")))
             if data_mov == data_atual:
                 if m.get("tipo") == TIPO_ENTRADA:
                     saldo += m.get("valor", 0)
@@ -79,21 +79,6 @@ class CaixaService:
                     saldo -= m.get("valor", 0)
         return round(saldo, 2)
     
-    @staticmethod
-    def _parse_data(valor: Optional[str]) -> datetime:
-        """Converte o campo `data` de um movimento em datetime.
-
-        Levanta ValueError quando o valor está ausente ou não é uma data ISO
-        válida, para que registros corrompidos não sejam contabilizados em
-        silêncio dentro de um fechamento.
-        """
-        if not valor:
-            raise ValueError("Movimento sem data informada")
-        try:
-            return datetime.fromisoformat(valor)
-        except (TypeError, ValueError) as exc:
-            raise ValueError(f"Data inválida em movimento: {valor!r}") from exc
-
     def _calcular_fechamento(self, movimentos: List[Dict[str, Any]]) -> Dict[str, float]:
         """Agrega movimentos já filtrados por forma de pagamento e tipo.
 
@@ -144,14 +129,14 @@ class CaixaService:
         """Seleciona os movimentos cujo `data` cai no dia informado (YYYY-MM-DD)."""
         return [
             m for m in self.repo.listar()
-            if formatar_data_simples(self._parse_data(m.get("data"))) == data_ref
+            if formatar_data_simples(parse_data_movimento(m.get("data"))) == data_ref
         ]
 
     def _movimentos_do_mes(self, mes_ref: str) -> List[Dict[str, Any]]:
         """Seleciona os movimentos cujo `data` cai no mês informado (YYYY-MM)."""
         return [
             m for m in self.repo.listar()
-            if formatar_mes(self._parse_data(m.get("data"))) == mes_ref
+            if formatar_mes(parse_data_movimento(m.get("data"))) == mes_ref
         ]
 
     def fazer_fechamento_diario(self, data: Optional[str] = None) -> FechamentoDiario:

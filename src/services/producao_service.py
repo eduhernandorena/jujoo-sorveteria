@@ -11,7 +11,7 @@ from src.models.producao import (
 from src.repositories.arquivo_repo import ArquivoRepositorio
 from src.core.config import ARQUIVO_PRODUCAO
 from src.utils.logger import logger
-from src.utils.helpers import gerar_id
+from src.utils.helpers import gerar_id, formatar_data_simples, parse_data_movimento
 from src.services.estoque_service import estoque_service
 from src.services.produto_service import produto_service
 
@@ -26,7 +26,7 @@ class ProducaoService:
         """Converte produção para response"""
         return ProducaoResponse(
             id=producao["id"],
-            data=producao.get("data"),
+            data=parse_data_movimento(producao.get("data")),
             itens=[ItemProducaoCreate(**i) for i in producao.get("itens", [])],
             total_itens=producao.get("total_itens", 0),
             status=producao["status"],
@@ -171,8 +171,7 @@ class ProducaoService:
         producoes = self.repo.listar()
         
         if data:
-            from src.utils.helpers import formatar_data_simples
-            producoes = [p for p in producoes if formatar_data_simples(datetime.fromisoformat(p.get("data", ""))) == data]
+            producoes = [p for p in producoes if formatar_data_simples(parse_data_movimento(p.get("data"))) == data]
         
         return [self._to_response(p) for p in producoes if p.get("status") == "ativo"]
     
@@ -185,7 +184,6 @@ class ProducaoService:
     
     def get_producoes_do_dia(self) -> List[ProducaoResponse]:
         """Retorna produções do dia"""
-        from src.utils.helpers import formatar_data_simples
         return self.listar(data=formatar_data_simples(datetime.now()))
     
     def get_total_produzido_do_dia(self) -> int:
